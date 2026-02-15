@@ -1,0 +1,53 @@
+v-container.maintenance-expenses-list(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'VehiclesList' }") Vehicles
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'VehicleView', params: { id: vehicleId } }") {{ vehicleName }}
+    span.breadcrumb-sep /
+    span.breadcrumb-current Maintenance Log
+  
+  .list-header
+    h1 Maintenance Log
+    router-link.btn.btn-primary(:to="{ name: 'MaintenanceExpenseCreate', params: { vehicleId } }") + Add Maintenance Record
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .controls(v-if="!loading")
+    span.sort-label Sort by
+    select.sort-select(v-model="sortBy")
+      option(value="expense_date") Date
+      option(value="maintenance_type") Type
+      option(value="amount_spent") Amount
+    button.sort-btn(@click="toggleSort") {{ sortOrder === 'asc' ? '↑' : '↓' }}
+  
+  .table-container(v-if="!loading")
+    .empty-state(v-if="expenses.length === 0")
+      p No maintenance records. Click "Add Maintenance Record" to track service history!
+    
+    table.expenses-table(v-else)
+      thead
+        tr
+          th Date
+          th Type
+          th Description
+          th Amount (₹)
+          th Mileage (km)
+          th Next Service
+          th Actions
+      tbody
+        tr(v-for="expense in sortedExpenses" :key="expense.id")
+          td {{ formatDate(expense.expense_date) }}
+          td.type-badge {{ formatType(expense.maintenance_type) }}
+          td {{ expense.description || '-' }}
+          td.amount {{ expense.amount_spent.toFixed(2) }}
+          td {{ expense.odometer_reading || '-' }}
+          td {{ expense.next_service_date ? formatDate(expense.next_service_date) : '-' }}
+          td
+            .action-btns
+              router-link.btn-edit(:to="{ name: 'MaintenanceExpenseEdit', params: { vehicleId, id: expense.id } }") Edit
+              button.btn-delete(@click="deleteExpense(expense.id)") Delete
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

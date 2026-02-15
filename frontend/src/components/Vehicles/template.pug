@@ -1,0 +1,253 @@
+.vehicles
+  .vehicles-header
+    h1 Vehicles Management
+    button.btn.btn-primary(@click="showForm = !showForm")
+      | {{ showForm ? 'Cancel' : '+ Add Vehicle' }}
+
+  // Add/Edit Form
+  .form-container(v-if="showForm")
+    h3.form-title {{ editingId ? 'Edit Vehicle' : 'Add New Vehicle' }}
+
+    .form-section
+      h4 Basic Information
+      .form-group
+        label.form-label Vehicle Name *
+        input.form-input(
+          v-model="form.name"
+          type="text"
+          placeholder="e.g., Honda Civic"
+        )
+
+      .form-row
+        .form-group
+          label.form-label Purchase Date
+          input.form-input(
+            v-model="form.purchase_date"
+            type="date"
+          )
+
+        .form-group
+          label.form-label Acquisition Cost
+          input.form-input(
+            v-model.number="form.acquisition_cost"
+            type="number"
+            placeholder="e.g., 25000"
+          )
+
+      .form-group
+        label.form-label Kilometers Driven
+        input.form-input(
+          v-model.number="form.kilometers_driven"
+          type="number"
+          placeholder="e.g., 45000"
+        )
+
+    // Advanced Sections
+    .form-section
+      h4 Financing
+      .form-row
+        .form-group
+          label.form-label Loan Amount
+          input.form-input(
+            v-model.number="form.loan_details.amount"
+            type="number"
+            placeholder="Loan amount"
+          )
+
+        .form-group
+          label.form-label Interest Rate (%)
+          input.form-input(
+            v-model.number="form.loan_details.interest_rate"
+            type="number"
+            placeholder="e.g., 8.5"
+          )
+
+        .form-group
+          label.form-label Tenure (months)
+          input.form-input(
+            v-model.number="form.loan_details.tenure_months"
+            type="number"
+            placeholder="e.g., 60"
+          )
+
+    .form-section
+      h4 Insurance
+      .form-row
+        .form-group
+          label.form-label Insurance Provider
+          input.form-input(
+            v-model="form.insurance_details.provider"
+            type="text"
+            placeholder="e.g., XYZ Insurance"
+          )
+
+        .form-group
+          label.form-label Policy Number
+          input.form-input(
+            v-model="form.insurance_details.policy_number"
+            type="text"
+            placeholder="Policy number"
+          )
+
+      .form-row
+        .form-group
+          label.form-label Expiry Date
+          input.form-input(
+            v-model="form.insurance_details.expiry_date"
+            type="date"
+          )
+
+        .form-group
+          label.form-label Coverage Amount
+          input.form-input(
+            v-model.number="form.insurance_details.coverage_amount"
+            type="number"
+            placeholder="Coverage amount"
+          )
+
+    .form-section
+      h4 Service & Compliance
+      .form-row
+        .form-group
+          label.form-label Last Service Date
+          input.form-input(
+            v-model="form.service_history.last_service_date"
+            type="date"
+          )
+
+        .form-group
+          label.form-label Next Service Date
+          input.form-input(
+            v-model="form.service_history.next_service_date"
+            type="date"
+          )
+
+      .form-row
+        .form-group
+          label.form-label Registration Renewal
+          input.form-input(
+            v-model="form.compliance_dates.registration_renewal"
+            type="date"
+          )
+
+        .form-group
+          label.form-label Pollution Check
+          input.form-input(
+            v-model="form.compliance_dates.pollution_check"
+            type="date"
+          )
+
+    .form-section
+      h4 Driver Information
+      .form-row
+        .form-group
+          label.form-label Primary Driver
+          input.form-input(
+            v-model="form.driver_details.primary_driver"
+            type="text"
+            placeholder="Driver name"
+          )
+
+        .form-group
+          label.form-label License Number
+          input.form-input(
+            v-model="form.driver_details.license_number"
+            type="text"
+            placeholder="DL number"
+          )
+
+    .form-actions
+      button.btn.btn-success(@click="saveVehicle")
+        | {{ editingId ? 'Update' : 'Add' }} Vehicle
+      button.btn.btn-secondary(@click="resetForm") Cancel
+
+  // Vehicles List
+  .vehicles-section
+    h2 Your Vehicles
+
+    .empty-state(v-if="vehicles.length === 0")
+      p No vehicles yet. Add your first vehicle above!
+
+    .vehicles-grid(v-else)
+      .vehicle-card(v-for="vehicle in vehicles" :key="vehicle.id")
+        .card-header
+          h3.card-title {{ vehicle.name }}
+          .card-badges
+            span.badge(v-if="hasAdvancedData(vehicle)") Advanced Data
+
+        .card-content
+          .detail-item
+            strong Purchase Date:
+            |  {{ vehicle.purchase_date || '-' }}
+          .detail-item
+            strong Cost:
+            |  ${{ vehicle.acquisition_cost || '-' }}
+          .detail-item
+            strong Mileage:
+            |  {{ vehicle.kilometers_driven || '-' }} km
+
+        .card-actions
+          button.btn.btn-sm.btn-info(@click="editVehicle(vehicle)") Edit
+          button.btn.btn-info(@click="toggleExpandedVehicle(vehicle.id)")
+            | {{ expandedVehicle === vehicle.id ? 'Hide Details' : 'View Details' }}
+          button.btn.btn-sm.btn-danger(@click="deleteVehicle(vehicle.id)") Delete
+
+        // Expanded Details
+        .card-details(v-if="expandedVehicle === vehicle.id")
+          .detail-section(v-if="vehicle.loan_details && Object.keys(vehicle.loan_details).length > 0")
+            h5 Financing
+            .detail-item(v-if="vehicle.loan_details.amount")
+              strong Loan Amount:
+              |  ${{ vehicle.loan_details.amount }}
+            .detail-item(v-if="vehicle.loan_details.interest_rate")
+              strong Interest Rate:
+              |  {{ vehicle.loan_details.interest_rate }}%
+            .detail-item(v-if="vehicle.loan_details.tenure_months")
+              strong Tenure:
+              |  {{ vehicle.loan_details.tenure_months }} months
+
+          .detail-section(v-if="vehicle.insurance_details && Object.keys(vehicle.insurance_details).length > 0")
+            h5 Insurance
+            .detail-item(v-if="vehicle.insurance_details.provider")
+              strong Provider:
+              |  {{ vehicle.insurance_details.provider }}
+            .detail-item(v-if="vehicle.insurance_details.policy_number")
+              strong Policy #:
+              |  {{ vehicle.insurance_details.policy_number }}
+            .detail-item(v-if="vehicle.insurance_details.expiry_date")
+              strong Expiry:
+              |  {{ vehicle.insurance_details.expiry_date }}
+            .detail-item(v-if="vehicle.insurance_details.coverage_amount")
+              strong Coverage:
+              |  ${{ vehicle.insurance_details.coverage_amount }}
+
+          .detail-section(v-if="vehicle.service_history && Object.keys(vehicle.service_history).length > 0")
+            h5 Service History
+            .detail-item(v-if="vehicle.service_history.last_service_date")
+              strong Last Service:
+              |  {{ vehicle.service_history.last_service_date }}
+            .detail-item(v-if="vehicle.service_history.next_service_date")
+              strong Next Service:
+              |  {{ vehicle.service_history.next_service_date }}
+
+          .detail-section(v-if="vehicle.compliance_dates && Object.keys(vehicle.compliance_dates).length > 0")
+            h5 Compliance
+            .detail-item(v-if="vehicle.compliance_dates.registration_renewal")
+              strong Reg. Renewal:
+              |  {{ vehicle.compliance_dates.registration_renewal }}
+            .detail-item(v-if="vehicle.compliance_dates.pollution_check")
+              strong Pollution Check:
+              |  {{ vehicle.compliance_dates.pollution_check }}
+
+          .detail-section(v-if="vehicle.driver_details && Object.keys(vehicle.driver_details).length > 0")
+            h5 Driver Info
+            .detail-item(v-if="vehicle.driver_details.primary_driver")
+              strong Driver:
+              |  {{ vehicle.driver_details.primary_driver }}
+            .detail-item(v-if="vehicle.driver_details.license_number")
+              strong License:
+              |  {{ vehicle.driver_details.license_number }}
+
+  // Snackbar
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" timeout="3000" location="top right")
+    | {{ snackbar.message }}

@@ -1,0 +1,114 @@
+v-container.vehicle-view(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'VehiclesList' }") Vehicles
+    span.breadcrumb-sep /
+    span.breadcrumb-current {{ vehicle?.name || 'Details' }}
+  
+  .view-header
+    v-btn(:to="{ name: 'VehicleEdit', params: { id: vehicle?.id } }", color="primary", class="mr-2") Edit
+    v-btn(@click="deleteVehicle", color="error") Delete
+  
+  .expense-shortcuts(v-if="vehicle && !loading")
+    router-link.shortcut-card(:to="{ name: 'FuelExpensesList', params: { vehicleId: vehicle.id } }")
+      .shortcut-icon ⛽
+      .shortcut-label Fuel Expenses
+      .shortcut-desc Track fuel spending
+    
+    router-link.shortcut-card(:to="{ name: 'MaintenanceExpensesList', params: { vehicleId: vehicle.id } }")
+      .shortcut-icon 🔧
+      .shortcut-label Maintenance
+      .shortcut-desc Service history
+    
+    router-link.shortcut-card(:to="{ name: 'VehicleInsuranceList', params: { vehicleId: vehicle.id } }")
+      .shortcut-icon 📋
+      .shortcut-label Insurance
+      .shortcut-desc Policy management
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .vehicle-details(v-if="vehicle && !loading")
+    .section
+      h2 Basic Information
+      .detail-row
+        .detail-label Name
+        .detail-value {{ vehicle.name }}
+      
+      .detail-row(v-if="vehicle.purchase_date")
+        .detail-label Purchase Date
+        .detail-value {{ formatDate(vehicle.purchase_date) }}
+      
+      .detail-row(v-if="vehicle.acquisition_cost")
+        .detail-label Cost
+        .detail-value {{ formatCurrency(vehicle.acquisition_cost) }}
+      
+      .detail-row(v-if="vehicle.kilometers_driven")
+        .detail-label Mileage
+        .detail-value {{ vehicle.kilometers_driven }} km
+    
+    .section
+      h2 Financing
+      .detail-row
+        .detail-label Loan Amount
+        .detail-value {{ vehicle.loan_details?.amount ? formatCurrency(vehicle.loan_details.amount) : '-' }}
+      .detail-row
+        .detail-label Interest Rate
+        .detail-value {{ vehicle.loan_details?.interest_rate ? vehicle.loan_details.interest_rate + '%' : '-' }}
+      .detail-row
+        .detail-label Tenure
+        .detail-value {{ vehicle.loan_details?.tenure_months ? vehicle.loan_details.tenure_months + ' months' : '-' }}
+    
+    .section
+      h2 Insurance
+      .detail-row
+        .detail-label Provider
+        .detail-value {{ vehicle.insurance_details?.provider || '-' }}
+      .detail-row
+        .detail-label Policy #
+        .detail-value {{ vehicle.insurance_details?.policy_number || '-' }}
+      .detail-row
+        .detail-label Expiry Date
+        .detail-value {{ vehicle.insurance_details?.expiry_date ? formatDate(vehicle.insurance_details.expiry_date) : '-' }}
+      .detail-row
+        .detail-label Coverage
+        .detail-value {{ vehicle.insurance_details?.coverage_amount ? formatCurrency(vehicle.insurance_details.coverage_amount) : '-' }}
+    
+    .section
+      h2 Service History
+      .detail-row
+        .detail-label Last Service
+        .detail-value {{ vehicle.service_history?.last_service_date ? formatDate(vehicle.service_history.last_service_date) : '-' }}
+      .detail-row
+        .detail-label Next Service
+        .detail-value {{ vehicle.service_history?.next_service_date ? formatDate(vehicle.service_history.next_service_date) : '-' }}
+    
+    .section
+      h2 Compliance Dates
+      .detail-row
+        .detail-label Registration Renewal
+        .detail-value {{ vehicle.compliance_dates?.registration_renewal ? formatDate(vehicle.compliance_dates.registration_renewal) : '-' }}
+      .detail-row
+        .detail-label Pollution Check
+        .detail-value {{ vehicle.compliance_dates?.pollution_check ? formatDate(vehicle.compliance_dates.pollution_check) : '-' }}
+    
+    .section
+      h2 Driver Information
+      .detail-row
+        .detail-label Driver
+        .detail-value {{ vehicle.driver_details?.primary_driver || '-' }}
+      .detail-row
+        .detail-label License #
+        .detail-value {{ vehicle.driver_details?.license_number || '-' }}
+    
+    .section(v-if="vehicle.created_at")
+      h2 Metadata
+      .detail-row
+        .detail-label Created
+        .detail-value {{ formatDate(vehicle.created_at) }}
+      .detail-row(v-if="vehicle.updated_at")
+        .detail-label Updated
+        .detail-value {{ formatDate(vehicle.updated_at) }}
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

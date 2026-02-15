@@ -1,0 +1,42 @@
+v-container.appointment-view(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'AppointmentsList' }") Appointments
+    span.breadcrumb-sep /
+    span.breadcrumb-current {{ appointment ? 'Appointment Details' : 'Details' }}
+
+  .view-header
+    v-btn(:to="{ name: 'AppointmentEdit', params: { id: appointment?.id } }", color="primary", class="mr-2") Edit
+    v-btn(@click="deleteAppointment", color="error") Delete
+
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+
+  .appointment-details(v-if="appointment && !loading")
+    .section
+      h2 Appointment Information
+      .detail-row
+        .detail-label Doctor
+        .detail-value {{ appointment.doctor_name }}
+      .detail-row
+        .detail-label Hospital
+        .detail-value {{ appointment.hospital_name }}
+      .detail-row
+        .detail-label Date & Time
+        .detail-value {{ formatDate(appointment.appointment_date) }} at {{ formatTime(appointment.appointment_time) }}
+      .detail-row
+        .detail-label Status
+        .detail-value
+          v-chip(:color="getStatusColor(appointment.status)" small) {{ appointment.status }}
+
+    .section
+      h2 Visit Details
+      .detail-row
+        .detail-label Reason for Visit
+        .detail-value {{ appointment.reason_for_visit }}
+      .detail-row
+        .detail-label Symptoms
+        .detail-value {{ appointment.symptoms }}
+
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

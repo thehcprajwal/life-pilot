@@ -1,0 +1,58 @@
+v-container.bill-view(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'BillsList' }") Bills
+    span.breadcrumb-sep /
+    span.breadcrumb-current {{ bill?.description || 'Details' }}
+  
+  .view-header
+    v-btn(:to="{ name: 'BillEdit', params: { id: bill?.id } }", color="primary", class="mr-2") Edit
+    v-btn(@click="deleteBill", color="error") Delete
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .bill-details(v-if="bill && !loading")
+    .section
+      h2 Bill Information
+      .detail-row
+        .detail-label Description
+        .detail-value {{ bill.description }}
+      
+      .detail-row(v-if="bill.due_date")
+        .detail-label Due Date
+        .detail-value {{ formatDate(bill.due_date) }}
+      
+      .detail-row(v-if="bill.amount")
+        .detail-label Amount
+        .detail-value {{ formatCurrency(bill.amount) }}
+    
+    .section
+      h2 Reminder Settings
+      .detail-row
+        .detail-label Status
+        .detail-value {{ bill.reminder_preferences?.enabled !== undefined ? (bill.reminder_preferences.enabled ? 'Enabled' : 'Disabled') : '-' }}
+      
+      .detail-row
+        .detail-label Frequency
+        .detail-value {{ bill.reminder_preferences?.frequency || '-' }}
+      
+      .detail-row
+        .detail-label Type
+        .detail-value {{ bill.reminder_preferences?.reminder_type || '-' }}
+      
+      .detail-row
+        .detail-label Days Before
+        .detail-value {{ bill.reminder_preferences?.days_before ?? '-' }}
+    
+    .section(v-if="bill.created_at")
+      h2 Metadata
+      .detail-row
+        .detail-label Created
+        .detail-value {{ formatDate(bill.created_at) }}
+      .detail-row(v-if="bill.updated_at")
+        .detail-label Updated
+        .detail-value {{ formatDate(bill.updated_at) }}
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

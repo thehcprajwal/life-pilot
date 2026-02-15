@@ -1,0 +1,61 @@
+v-container.bill-edit(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'BillsList' }") Bills
+    span.breadcrumb-sep /
+    span.breadcrumb-current {{ isNewBill ? 'Create Bill' : 'Edit Bill' }}
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .form-container(v-if="!loading")
+    .form-section
+      h2 Bill Details
+      .form-group
+        label.form-label Description *
+        input.form-input(v-model.trim="form.description" type="text" placeholder="e.g., Monthly Internet Bill")
+      
+      .form-row
+        .form-group
+          label.form-label Due Date *
+          input.form-input(v-model="form.due_date" type="date")
+        
+        .form-group
+          label.form-label Amount *
+          input.form-input(v-model.number="form.amount" type="number" placeholder="0.00" step="0.01")
+    
+    .form-section
+      h2 Reminder Preferences
+      .form-group
+        label.form-check-label
+          input.form-checkbox(v-model="form.reminder_preferences.enabled" type="checkbox")
+          span Enable Reminders
+      
+      .form-row(v-if="form.reminder_preferences.enabled")
+        .form-group
+          label.form-label Frequency
+          select.form-input(v-model="form.reminder_preferences.frequency")
+            option(value="1 day before") 1 day before
+            option(value="3 days before") 3 days before
+            option(value="7 days before") 7 days before
+            option(value="14 days before") 14 days before
+            option(value="on due date") On due date
+        
+        .form-group
+          label.form-label Type
+          select.form-input(v-model="form.reminder_preferences.reminder_type")
+            option(value="email") Email
+            option(value="sms") SMS
+            option(value="push") Push Notification
+      
+      .form-group(v-if="form.reminder_preferences.enabled")
+        label.form-label Days Before
+        input.form-input(v-model.number="form.reminder_preferences.days_before" type="number" placeholder="7")
+    
+    .form-actions
+      button.btn.btn-success(:disabled="saving" @click="saveBill")
+        | {{ saving ? 'Saving...' : (isNewBill ? 'Create Bill' : 'Update Bill') }}
+      button.btn.btn-secondary(@click="cancel") Cancel
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

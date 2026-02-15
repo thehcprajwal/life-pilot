@@ -1,0 +1,70 @@
+.notification-list
+  .list-header
+    h2 Notifications
+    button.btn-primary(@click="showForm = !showForm")
+      | {{ showForm ? 'Cancel' : 'Add Notification' }}
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .filters(v-if="!loading")
+    .filter-group
+      button.filter-btn(:class="{ active: statusFilter === 'all' }" @click="statusFilter = 'all'") All
+      button.filter-btn(:class="{ active: statusFilter === 'pending' }" @click="statusFilter = 'pending'") Pending
+      button.filter-btn(:class="{ active: statusFilter === 'sent' }" @click="statusFilter = 'sent'") Sent
+      button.filter-btn(:class="{ active: statusFilter === 'failed' }" @click="statusFilter = 'failed'") Failed
+  
+  .form-section(v-if="showForm && !loading")
+    .form-group
+      label.form-label Event Type *
+      input.form-input(v-model.trim="form.event_type" type="text" placeholder="e.g., Bill Due, Service Reminder")
+    
+    .form-group
+      label.form-label Due Date *
+      input.form-input(v-model="form.due_date" type="date")
+    
+    .form-group
+      label.form-label Reminder Frequency
+      select.form-input(v-model="form.reminder_frequency")
+        option(value="email") Email
+        option(value="sms") SMS
+        option(value="push") Push Notification
+    
+    .form-group
+      label.form-label Status *
+      select.form-input(v-model="form.status")
+        option(value="pending") Pending
+        option(value="sent") Sent
+        option(value="failed") Failed
+    
+    .button-group
+      button.btn-primary(@click="saveNotification") {{ editingId ? 'Update' : 'Create' }} Notification
+      button.btn-secondary(@click="resetForm") Cancel
+  
+  .notifications-container(v-if="!loading")
+    .empty-state(v-if="filteredNotifications.length === 0")
+      p No notifications found
+    
+    .notification-card(v-for="notification in filteredNotifications" :key="notification.id")
+      .notification-header
+        .notification-title {{ notification.event_type }}
+        .status-badge(:class="'status-' + notification.status") {{ notification.status }}
+      
+      .notification-details
+        .detail-row
+          .detail-label Due Date
+          .detail-value {{ formatDate(notification.due_date) }}
+        
+        .detail-row(v-if="notification.reminder_frequency")
+          .detail-label Frequency
+          .detail-value {{ notification.reminder_frequency }}
+        
+        .detail-row(v-if="notification.created_at")
+          .detail-label Created
+          .detail-value {{ formatDate(notification.created_at) }}
+      
+      .notification-actions
+        button.btn-edit(@click="editNotification(notification)") Edit
+        button.btn-delete(@click="deleteNotification(notification.id)") Delete
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

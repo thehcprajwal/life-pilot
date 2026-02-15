@@ -1,0 +1,8 @@
+v-card
+  v-card-title Reminders
+  v-card-text
+    v-list
+      v-list-item(v-for="reminder in reminders" :key="reminder.id")
+        v-list-item-content
+          v-list-item-title {{ reminder.description }}
+          v-list-item-subtitle Due on: {{ reminder.due_date }}

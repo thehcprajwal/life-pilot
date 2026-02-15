@@ -1,0 +1,103 @@
+v-container.vehicle-edit(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'VehiclesList' }") Vehicles
+    span.breadcrumb-sep /
+    span.breadcrumb-current {{ isNewVehicle ? 'Create Vehicle' : 'Edit Vehicle' }}
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .form-container(v-if="!loading")
+    .form-section
+      h2 Basic Information
+      .form-group
+        label.form-label Vehicle Name *
+        input.form-input(v-model.trim="form.name" type="text" placeholder="e.g., Honda Civic")
+      
+      .form-row
+        .form-group
+          label.form-label Purchase Date
+          input.form-input(v-model="form.purchase_date" type="date")
+        
+        .form-group
+          label.form-label Acquisition Cost
+          input.form-input(v-model.number="form.acquisition_cost" type="number" placeholder="0.00")
+      
+      .form-group
+        label.form-label Kilometers Driven
+        input.form-input(v-model.number="form.kilometers_driven" type="number" placeholder="0")
+    
+    .form-section
+      h2 Financing
+      .form-row
+        .form-group
+          label.form-label Loan Amount
+          input.form-input(v-model.number="form.loan_details.amount" type="number" placeholder="0.00")
+        
+        .form-group
+          label.form-label Interest Rate (%)
+          input.form-input(v-model.number="form.loan_details.interest_rate" type="number" placeholder="8.5")
+        
+        .form-group
+          label.form-label Tenure (months)
+          input.form-input(v-model.number="form.loan_details.tenure_months" type="number" placeholder="60")
+    
+    .form-section
+      h2 Insurance
+      .form-row
+        .form-group
+          label.form-label Insurance Provider
+          input.form-input(v-model.trim="form.insurance_details.provider" type="text" placeholder="e.g., XYZ Insurance")
+        
+        .form-group
+          label.form-label Policy Number
+          input.form-input(v-model.trim="form.insurance_details.policy_number" type="text")
+      
+      .form-row
+        .form-group
+          label.form-label Expiry Date
+          input.form-input(v-model="form.insurance_details.expiry_date" type="date")
+        
+        .form-group
+          label.form-label Coverage Amount
+          input.form-input(v-model.number="form.insurance_details.coverage_amount" type="number" placeholder="0.00")
+    
+    .form-section
+      h2 Service & Compliance
+      .form-row
+        .form-group
+          label.form-label Last Service Date
+          input.form-input(v-model="form.service_history.last_service_date" type="date")
+        
+        .form-group
+          label.form-label Next Service Date
+          input.form-input(v-model="form.service_history.next_service_date" type="date")
+      
+      .form-row
+        .form-group
+          label.form-label Registration Renewal
+          input.form-input(v-model="form.compliance_dates.registration_renewal" type="date")
+        
+        .form-group
+          label.form-label Pollution Check
+          input.form-input(v-model="form.compliance_dates.pollution_check" type="date")
+    
+    .form-section
+      h2 Driver Information
+      .form-row
+        .form-group
+          label.form-label Primary Driver
+          input.form-input(v-model.trim="form.driver_details.primary_driver" type="text" placeholder="Driver name")
+        
+        .form-group
+          label.form-label License Number
+          input.form-input(v-model.trim="form.driver_details.license_number" type="text" placeholder="DL number")
+    
+    .form-actions
+      button.btn.btn-success(:disabled="saving" @click="saveVehicle")
+        | {{ saving ? 'Saving...' : (isNewVehicle ? 'Create Vehicle' : 'Update Vehicle') }}
+      button.btn.btn-secondary(@click="cancel") Cancel
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

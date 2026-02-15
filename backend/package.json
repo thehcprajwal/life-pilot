@@ -1,0 +1,39 @@
+{
+  "name": "backend-api",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "ts-node src/index.ts",
+    "build": "tsc",
+    "build:lambda": "tsc && npm run bundle",
+    "bundle": "npm prune --production",
+    "deploy": "sam build && sam deploy",
+    "deploy:guided": "sam build && sam deploy --guided",
+    "local": "sam local start-api",
+    "typeorm": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.86.0",
+    "aws-lambda": "^1.0.7",
+    "cors": "^2.8.5",
+    "express": "^5.2.1",
+    "mssql": "^12.2.0",
+    "mysql2": "^3.16.0",
+    "oracle": "^0.4.1",
+    "pg": "^8.16.3",
+    "reflect-metadata": "^0.2.2",
+    "sqlite3": "^5.1.7",
+    "typeorm": "^0.3.28"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.145",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^18.15.11",
+    "ts-node": "^10.9.1",
+    "typescript": "^4.9.5"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,38 @@
+.module-selection
+  .header-section
+    h1
+      span.icon ⚙️
+      | Module & Tab Management
+    p Control which features appear in your navigation and which are hidden
+
+  .modules-grid
+    div(
+      v-for="module in modules"
+      :key="module.id"
+      @click="toggleModule(module.id)"
+      :class="{ 'enabled': module.enabled }"
+      class="module-card"
+    )
+      .card-header
+        .card-icon {{ module.icon }}
+        .toggle-badge
+          | {{ module.enabled ? 'ON' : 'OFF' }}
+      h3.card-title {{ module.name }}
+      p.card-description {{ module.description }}
+
+  .actions-section
+    button.btn.btn-success(
+      @click="saveModules"
+      :disabled="saving"
+    )
+      span {{ saving ? '⏳' : '💾' }}
+      | {{ saving ? 'Saving...' : 'Save Settings' }}
+    button.btn.btn-secondary(
+      @click="resetToDefaults"
+      :disabled="saving"
+    )
+      span 🔄
+      | Reset to Default
+
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

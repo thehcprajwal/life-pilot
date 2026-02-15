@@ -1,0 +1,63 @@
+.appliance-list
+  .list-header
+    h2 Appliances
+    button.btn-primary(@click="showForm = !showForm")
+      | {{ showForm ? 'Cancel' : 'Add Appliance' }}
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .form-section(v-if="showForm && !loading")
+    .form-group
+      label.form-label Appliance Name *
+      input.form-input(v-model.trim="form.name" type="text" placeholder="e.g., Refrigerator, Air Conditioner")
+    
+    .form-group
+      label.form-label Model
+      input.form-input(v-model.trim="form.model" type="text" placeholder="e.g., Model XYZ")
+    
+    .form-group
+      label.form-label Purchase Date
+      input.form-input(v-model="form.purchase_date" type="date")
+    
+    .form-group
+      label.form-label Acquisition Cost
+      input.form-input(v-model.number="form.acquisition_cost" type="number" placeholder="0.00")
+    
+    .form-group
+      label.form-label Warranty Expiry
+      input.form-input(v-model="form.warranty_expiry" type="date")
+    
+    .button-group
+      button.btn-primary(@click="saveAppliance") {{ editingId ? 'Update' : 'Add' }} Appliance
+      button.btn-secondary(@click="resetForm") Cancel
+  
+  .appliances-container(v-if="!loading")
+    .empty-state(v-if="appliances.length === 0")
+      p No appliances found. Click "Add Appliance" to get started!
+    
+    .appliance-card(v-for="appliance in appliances" :key="appliance.id")
+      .card-header
+        h3 {{ appliance.name }}
+        .card-actions
+          button.btn-edit(@click="editAppliance(appliance)") Edit
+          button.btn-delete(@click="deleteAppliance(appliance.id)") Delete
+      
+      .card-details
+        .detail-row(v-if="appliance.model")
+          .detail-label Model
+          .detail-value {{ appliance.model }}
+        
+        .detail-row(v-if="appliance.purchase_date")
+          .detail-label Purchase Date
+          .detail-value {{ formatDate(appliance.purchase_date) }}
+        
+        .detail-row(v-if="appliance.acquisition_cost")
+          .detail-label Cost
+          .detail-value ${{ appliance.acquisition_cost.toFixed(2) }}
+        
+        .detail-row(v-if="appliance.warranty_expiry")
+          .detail-label Warranty Expires
+          .detail-value {{ formatDate(appliance.warranty_expiry) }}
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

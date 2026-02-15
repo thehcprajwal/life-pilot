@@ -1,0 +1,87 @@
+v-container.helpline-edit(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'HelplinesList' }") Helplines
+    span.breadcrumb-sep /
+    span.breadcrumb-current {{ isNewHelpline ? 'Create Contact' : 'Edit Contact' }}
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .form-container(v-if="!loading")
+    .form-section
+      h2 Basic Information
+      .form-row
+        .form-group
+          label.form-label Category *
+          select.form-input(v-model="form.category")
+            option(value="Vehicle") 🚗 Vehicle
+            option(value="Health") 🏥 Health
+            option(value="Insurance") 📋 Insurance
+            option(value="Emergency") 🚨 Emergency
+            option(value="Utility") ⚡ Utility
+        
+        .form-group
+          label.form-label Helpline Name *
+          input.form-input(v-model.trim="form.name" type="text" placeholder="e.g., XYZ Insurance Claim")
+      
+      .form-row
+        .form-group
+          label.form-label Phone Number *
+          input.form-input(v-model.trim="form.phone_number" type="tel" placeholder="e.g., 1800-123-4567")
+        
+        .form-group
+          label.form-label Provider/Organization
+          input.form-input(v-model.trim="form.provider" type="text" placeholder="e.g., ABC Insurance")
+    
+    .form-section
+      h2 Availability & Hours
+      .form-row
+        .form-group
+          label.form-label Availability
+          select.form-input(v-model="form.availability")
+            option(value="24/7") 24/7 - Round the Clock
+            option(value="9 AM - 5 PM") 9 AM - 5 PM
+            option(value="9 AM - 9 PM") 9 AM - 9 PM
+            option(value="Business Hours") Business Hours (Mon-Fri)
+            option(value="Custom") Custom Hours
+    
+    .form-section
+      h2 Online Presence
+      .form-row
+        .form-group
+          label.form-label Website
+          input.form-input(v-model.trim="form.website" type="url" placeholder="e.g., https://example.com")
+        
+        .form-group
+          label.form-label Mobile App Link
+          input.form-input(v-model.trim="form.app_link" type="url" placeholder="App store or Google Play link")
+    
+    .form-section
+      h2 Additional Information
+      .form-row
+        .form-group
+          label.form-label Notes
+          textarea.form-input(
+            v-model.trim="form.notes"
+            placeholder="Add any additional info (e.g., languages supported, wait time, toll-free status)"
+            rows="4"
+          )
+      
+      .form-row
+        .form-group
+          label.form-label
+            input.form-checkbox(v-model="form.is_favorite" type="checkbox")
+            | Mark as Favorite (Pin to top)
+        
+        .form-group
+          label.form-label Priority Order
+          input.form-input(v-model.number="form.priority" type="number" placeholder="0 (higher = appears first)")
+    
+    .form-actions
+      button.btn.btn-success(:disabled="saving" @click="saveHelpline")
+        | {{ saving ? 'Saving...' : (isNewHelpline ? 'Add Helpline' : 'Update Helpline') }}
+      button.btn.btn-secondary(@click="cancel") Cancel
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

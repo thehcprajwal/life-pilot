@@ -1,0 +1,33 @@
+.reminder-settings
+  .settings-header
+    h1 Reminder Settings
+    p.subtitle Configure how you want to be reminded about important dates:
+
+  .settings-form
+    .form-group
+      label.form-label Reminder Frequency
+      select.form-select(v-model="selectedFrequency")
+        option 1 day before
+        option 3 days before
+        option 7 days before
+        option 14 days before
+        option 30 days before
+
+    .form-group
+      label.checkbox-label
+        input.checkbox-input(type="checkbox")
+        span Enable email notifications
+
+    .form-group
+      label.checkbox-label
+        input.checkbox-input(type="checkbox" checked)
+        span Enable in-app notifications
+
+    .form-actions
+      button.btn.btn-primary Save Settings
+
+  .current-setting
+    h3 Current Setting:
+    p
+      | You will be reminded 
+      strong {{ selectedFrequency }}

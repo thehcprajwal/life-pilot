@@ -1,0 +1,48 @@
+v-container.helpline-view(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'HelplinesList' }") Helplines
+    span.breadcrumb-sep /
+    span.breadcrumb-current {{ helpline?.name || 'Details' }}
+
+  .view-header
+    v-btn(:to="{ name: 'HelplineEdit', params: { id: helpline?.id } }", color="primary", class="mr-2") Edit
+    v-btn(@click="deleteHelpline", color="error") Delete
+
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+
+  .helpline-details(v-if="helpline && !loading")
+    .section
+      h2 Helpline Information
+      .detail-row
+        .detail-label Name
+        .detail-value {{ helpline.name }}
+      .detail-row
+        .detail-label Category
+        .detail-value {{ helpline.category }}
+      .detail-row
+        .detail-label Provider
+        .detail-value {{ helpline.provider }}
+      .detail-row
+        .detail-label Phone Number
+        .detail-value {{ helpline.phone_number }}
+      .detail-row
+        .detail-label Availability
+        .detail-value {{ helpline.availability }}
+      .detail-row
+        .detail-label Website
+        .detail-value
+          a(v-if="helpline.website" :href="helpline.website" target="_blank") {{ helpline.website }}
+          span(v-else) -
+      .detail-row
+        .detail-label App Link
+        .detail-value
+          a(v-if="helpline.app_link" :href="helpline.app_link" target="_blank") {{ helpline.app_link }}
+          span(v-else) -
+      .detail-row
+        .detail-label Notes
+        .detail-value {{ helpline.notes }}
+
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

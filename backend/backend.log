@@ -1,0 +1,167 @@
+
+> backend-api@1.0.0 start
+> ts-node src/index.ts
+
+/Users/hcprajwal/Desktop/building/life-pilot/life-pilot-backend/node_modules/ts-node/src/index.ts:859
+    return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+           ^
+TSError: ⨯ Unable to compile TypeScript:
+src/index.ts(2,21): error TS7016: Could not find a declaration file for module 'express'. '/Users/hcprajwal/Desktop/building/life-pilot/life-pilot-backend/node_modules/express/index.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/express` if it exists or add a new declaration (.d.ts) file containing `declare module 'express';`
+src/index.ts(3,18): error TS7016: Could not find a declaration file for module 'cors'. '/Users/hcprajwal/Desktop/building/life-pilot/life-pilot-backend/node_modules/cors/lib/index.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/cors` if it exists or add a new declaration (.d.ts) file containing `declare module 'cors';`
+src/index.ts(43,21): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(43,26): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(48,30): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(48,35): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(60,27): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(60,32): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(69,30): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(69,35): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(81,33): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(81,38): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(94,29): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(94,34): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(103,33): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(103,38): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(115,30): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(115,35): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(124,33): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(124,38): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(136,36): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(136,41): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(149,26): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(149,31): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(158,30): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(158,35): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(170,27): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(170,32): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(179,30): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(179,35): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(191,33): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(191,38): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(204,28): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(204,33): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(213,32): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(213,37): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(225,29): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(225,34): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(234,32): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(234,37): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(246,35): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(246,40): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(259,28): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(259,33): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(268,32): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(268,37): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(280,29): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(280,34): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(289,32): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(289,37): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(301,35): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(301,40): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(314,30): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(314,35): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(323,34): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(323,39): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(335,31): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(335,36): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(344,34): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(344,39): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(356,37): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(356,42): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(369,33): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(369,38): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(378,37): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(378,42): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(390,34): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(390,39): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(399,37): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(399,42): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(411,40): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(411,45): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(424,30): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(424,35): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(433,34): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(433,39): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(443,31): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(443,36): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(452,34): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(452,39): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(462,37): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(462,42): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(473,37): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(473,42): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(482,41): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(482,46): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(492,38): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(492,43): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(501,41): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(501,46): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(511,44): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(511,49): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(522,35): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(522,40): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(531,39): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(531,44): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(541,36): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(541,41): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(550,39): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(550,44): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(560,42): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(560,47): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(571,41): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(571,46): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(585,48): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(585,53): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(598,45): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(598,50): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(607,38): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(607,43): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(617,35): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(617,40): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(626,38): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(626,43): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(636,41): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(636,46): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(647,52): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(647,57): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(656,42): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(656,47): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(665,45): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(665,50): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(675,48): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(675,53): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(686,49): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(686,54): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(695,39): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(695,44): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(704,42): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(704,47): error TS7006: Parameter 'res' implicitly has an 'any' type.
+src/index.ts(714,45): error TS7006: Parameter 'req' implicitly has an 'any' type.
+src/index.ts(714,50): error TS7006: Parameter 'res' implicitly has an 'any' type.
+
+    at createTSError (/Users/hcprajwal/Desktop/building/life-pilot/life-pilot-backend/node_modules/ts-node/src/index.ts:859:12)
+    at reportTSError (/Users/hcprajwal/Desktop/building/life-pilot/life-pilot-backend/node_modules/ts-node/src/index.ts:863:19)
+    at getOutput (/Users/hcprajwal/Desktop/building/life-pilot/life-pilot-backend/node_modules/ts-node/src/index.ts:1077:36)
+    at Object.compile (/Users/hcprajwal/Desktop/building/life-pilot/life-pilot-backend/node_modules/ts-node/src/index.ts:1433:41)
+    at Module.m._compile (/Users/hcprajwal/Desktop/building/life-pilot/life-pilot-backend/node_modules/ts-node/src/index.ts:1617:30)
+    at node:internal/modules/cjs/loader:1895:10
+    at Object.require.extensions.<computed> [as .ts] (/Users/hcprajwal/Desktop/building/life-pilot/life-pilot-backend/node_modules/ts-node/src/index.ts:1621:12)
+    at Module.load (node:internal/modules/cjs/loader:1465:32)
+    at Function._load (node:internal/modules/cjs/loader:1282:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14) {
+  diagnosticCodes: [
+    7016, 7016, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006,
+    7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006,
+    7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006,
+    7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006,
+    7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006,
+    7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006,
+    7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006,
+    7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006,
+    7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006,
+    7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006, 7006,
+    ... 32 more items
+  ]
+}

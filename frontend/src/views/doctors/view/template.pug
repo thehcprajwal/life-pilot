@@ -1,0 +1,73 @@
+v-container.doctor-view(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'DoctorsList' }") Doctors
+    span.breadcrumb-sep /
+    span.breadcrumb-current {{ doctor?.name || 'Details' }}
+  
+  .view-header
+    v-btn(:to="{ name: 'DoctorEdit', params: { id: doctor?.id } }", color="primary", class="mr-2") Edit
+    v-btn(@click="deleteDoctor", color="error") Delete
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .doctor-details(v-if="doctor && !loading")
+    .section
+      h2 Professional Information
+      .detail-row
+        .detail-label Name
+        .detail-value {{ doctor.name }}
+      
+      .detail-row
+        .detail-label Specialization
+        .detail-value {{ doctor.specialization }}
+      
+      .detail-row
+        .detail-label Qualification
+        .detail-value {{ doctor.qualification }}
+      
+      .detail-row
+        .detail-label Experience
+        .detail-value {{ doctor.years_of_experience ? doctor.years_of_experience + ' years' : '-' }}
+      
+      .detail-row
+        .detail-label Rating
+        .detail-value(:class="{ 'rating': doctor.rating }")
+          | {{ doctor.rating ? '⭐ ' + doctor.rating + '/5' : '-' }}
+    
+    .section
+      h2 Credentials
+      .detail-row
+        .detail-label License #
+        .detail-value {{ doctor.license_number }}
+      
+      .detail-row
+        .detail-label Registration #
+        .detail-value {{ doctor.registration_number }}
+    
+    .section
+      h2 Contact Information
+      .detail-row
+        .detail-label Phone
+        .detail-value {{ doctor.phone || '-' }}
+      
+      .detail-row
+        .detail-label Email
+        .detail-value {{ doctor.email || '-' }}
+      
+      .detail-row
+        .detail-label Clinic Address
+        .detail-value {{ doctor.clinic_address || '-' }}
+    
+    .section(v-if="doctor.created_at")
+      h2 Metadata
+      .detail-row
+        .detail-label Created
+        .detail-value {{ new Date(doctor.created_at).toLocaleDateString() }}
+      .detail-row(v-if="doctor.updated_at")
+        .detail-label Updated
+        .detail-value {{ new Date(doctor.updated_at).toLocaleDateString() }}
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

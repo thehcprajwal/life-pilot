@@ -1,0 +1,40 @@
+.vehicle-list
+  .list-header
+    h2 Vehicle List
+    .sort-controls
+      label.sort-label Sort by
+      select.sort-select(v-model="sortBy")
+        option(value="name") Name
+        option(value="purchase_date") Purchase Date
+        option(value="acquisition_cost") Cost
+      button.sort-btn(@click="toggleSortOrder")
+        | {{ sortOrder === 'asc' ? '↑' : '↓' }}
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .table-container(v-if="!loading")
+    .empty-state(v-if="vehicles.length === 0")
+      p No vehicles found. Add vehicles from the Vehicles module!
+    
+    table.vehicles-table(v-else)
+      thead
+        tr
+          th Name
+          th Purchase Date
+          th Cost
+          th Mileage
+          th Actions
+      tbody
+        tr(v-for="vehicle in sortedVehicles" :key="vehicle.id")
+          td
+            .vehicle-name {{ vehicle.name || '-' }}
+          td {{ formatDate(vehicle.purchase_date) }}
+          td {{ formatCurrency(vehicle.acquisition_cost) }}
+          td {{ vehicle.kilometers_driven ? vehicle.kilometers_driven + ' km' : '-' }}
+          td
+            .action-btns
+              router-link.btn-view(:to="`/vehicles/${vehicle.id}`") View Details
+              button.btn-delete(@click="deleteVehicle(vehicle.id)") Delete
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

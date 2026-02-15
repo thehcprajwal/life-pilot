@@ -1,0 +1,289 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Life Pilot Backend - Cost Optimized
+
+Globals:
+  Function:
+    Timeout: 30
+    Runtime: nodejs20.x
+    MemorySize: 256  # Reduced from 512MB - sufficient for most CRUD operations
+    Architectures:
+      - arm64  # Better price/performance ratio
+    Environment:
+      Variables:
+        NODE_ENV: production
+        NODE_OPTIONS: '--enable-source-maps'
+    Tracing: Active  # X-Ray tracing for debugging (free tier: 100K traces/month)
+  Api:
+    Cors:
+      AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+      AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+      AllowOrigin: "'*'"
+    BinaryMediaTypes:
+      - '*/*'
+
+Parameters:
+  SupabaseUrl:
+    Type: String
+    Description: Supabase project URL
+    Default: https://your-project.supabase.co
+  SupabaseAnonKey:
+    Type: String
+    Description: Supabase anonymous key
+    NoEcho: true
+
+Resources:
+  # S3 Bucket for Frontend Hosting
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "${AWS::StackName}-frontend-${AWS::AccountId}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: index.html
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: ['*']
+            AllowedMethods: [GET, HEAD]
+            AllowedOrigins: ['*']
+            MaxAge: 3600
+
+  # S3 Bucket Policy for Public Read Access
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Statement:
+          - Sid: PublicReadGetObject
+            Effect: Allow
+            Principal: '*'
+            Action: 's3:GetObject'
+            Resource: !Sub "${FrontendBucket}/*"
+
+  # CloudFront Distribution (Free Tier: 1TB data transfer out, 10M requests)
+  CloudFrontDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Origins:
+          - DomainName: !GetAtt FrontendBucket.RegionalDomainName
+            Id: S3Origin
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        Enabled: true
+        DefaultRootObject: index.html
+        DefaultCacheBehavior:
+          TargetOriginId: S3Origin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS]
+          CachedMethods: [GET, HEAD]
+          ForwardedValues:
+            QueryString: false
+            Cookies:
+              Forward: none
+          Compress: true
+          DefaultTTL: 86400  # 1 day cache
+          MaxTTL: 31536000   # 1 year max cache
+        CustomErrorResponses:
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+        PriceClass: PriceClass_100  # Use only North America and Europe edge locations
+
+  # Lambda Functions - Optimized for cost
+  UserFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambdas/optimized-user.handler
+      CodeUri: .
+      ReservedConcurrencyLimit: 5  # Prevent runaway costs
+      Environment:
+        Variables:
+          SUPABASE_URL: !Ref SupabaseUrl
+          SUPABASE_ANON_KEY: !Ref SupabaseAnonKey
+      DeadLetterQueue:
+        Type: SQS
+        TargetArn: !GetAtt DeadLetterQueue.Arn
+      Events:
+        UserApi:
+          Type: Api
+          Properties:
+            Path: /users/{id}
+            Method: ANY
+        UserListApi:
+          Type: Api
+          Properties:
+            Path: /users
+            Method: ANY
+
+  VehicleFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambdas/vehicle.handler
+      CodeUri: .
+      ReservedConcurrencyLimit: 5
+      Environment:
+        Variables:
+          SUPABASE_URL: !Ref SupabaseUrl
+          SUPABASE_ANON_KEY: !Ref SupabaseAnonKey
+      DeadLetterQueue:
+        Type: SQS
+        TargetArn: !GetAtt DeadLetterQueue.Arn
+      Events:
+        VehicleApi:
+          Type: Api
+          Properties:
+            Path: /vehicles/{id}
+            Method: ANY
+        VehicleListApi:
+          Type: Api
+          Properties:
+            Path: /vehicles
+            Method: ANY
+
+  BillFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambdas/optimized-bill.handler
+      CodeUri: .
+      ReservedConcurrencyLimit: 5
+      Environment:
+        Variables:
+          SUPABASE_URL: !Ref SupabaseUrl
+          SUPABASE_ANON_KEY: !Ref SupabaseAnonKey
+      DeadLetterQueue:
+        Type: SQS
+        TargetArn: !GetAtt DeadLetterQueue.Arn
+      Events:
+        BillApi:
+          Type: Api
+          Properties:
+            Path: /bills/{id}
+            Method: ANY
+        BillListApi:
+          Type: Api
+          Properties:
+            Path: /bills
+            Method: ANY
+
+  NotificationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambdas/notification.handler
+      CodeUri: .
+      ReservedConcurrencyLimit: 3
+      Environment:
+        Variables:
+          SUPABASE_URL: !Ref SupabaseUrl
+          SUPABASE_ANON_KEY: !Ref SupabaseAnonKey
+      DeadLetterQueue:
+        Type: SQS
+        TargetArn: !GetAtt DeadLetterQueue.Arn
+      Events:
+        NotificationApi:
+          Type: Api
+          Properties:
+            Path: /notifications/{id}
+            Method: ANY
+        NotificationListApi:
+          Type: Api
+          Properties:
+            Path: /notifications
+            Method: ANY
+
+  # Additional optimized functions for your controllers
+  AppointmentFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambdas/appointmentController.handler
+      CodeUri: .
+      ReservedConcurrencyLimit: 3
+      Events:
+        AppointmentApi:
+          Type: Api
+          Properties:
+            Path: /appointments/{proxy+}
+            Method: ANY
+
+  DoctorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambdas/doctorController.handler
+      CodeUri: .
+      ReservedConcurrencyLimit: 2
+      Events:
+        DoctorApi:
+          Type: Api
+          Properties:
+            Path: /doctors/{proxy+}
+            Method: ANY
+
+  VehicleInsuranceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambdas/vehicleInsuranceController.handler
+      CodeUri: .
+      ReservedConcurrencyLimit: 2
+      Events:
+        VehicleInsuranceApi:
+          Type: Api
+          Properties:
+            Path: /vehicle-insurance/{proxy+}
+            Method: ANY
+
+  # Dead Letter Queue for failed lambda executions
+  DeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub "${AWS::StackName}-dlq"
+      MessageRetentionPeriod: 1209600  # 14 days
+
+Outputs:
+  # API Gateway URL
+  ApiGatewayUrl:
+    Description: "API Gateway endpoint URL"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/"
+    Export:
+      Name: !Sub "${AWS::StackName}-ApiUrl"
+
+  # Frontend URLs
+  FrontendBucketName:
+    Description: "S3 bucket name for frontend"
+    Value: !Ref FrontendBucket
+    Export:
+      Name: !Sub "${AWS::StackName}-FrontendBucket"
+
+  FrontendUrl:
+    Description: "Frontend website URL"
+    Value: !GetAtt FrontendBucket.WebsiteURL
+    Export:
+      Name: !Sub "${AWS::StackName}-FrontendUrl"
+
+  CloudFrontUrl:
+    Description: "CloudFront distribution URL"
+    Value: !Sub "https://${CloudFrontDistribution.DomainName}"
+    Export:
+      Name: !Sub "${AWS::StackName}-CloudFrontUrl"
+
+  # Lambda Function ARNs
+  UserFunctionArn:
+    Description: "ARN of User Lambda Function"
+    Value: !GetAtt UserFunction.Arn
+  VehicleFunctionArn:
+    Description: "ARN of Vehicle Lambda Function"
+    Value: !GetAtt VehicleFunction.Arn
+  BillFunctionArn:
+    Description: "ARN of Bill Lambda Function"
+    Value: !GetAtt BillFunction.Arn
+  NotificationFunctionArn:
+    Description: "ARN of Notification Lambda Function"
+    Value: !GetAtt NotificationFunction.Arn

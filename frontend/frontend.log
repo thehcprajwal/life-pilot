@@ -1,0 +1,11 @@
+
+> frontend-ui@1.0.0 dev
+> vite
+
+7:41:00 AM [vite] (client) Re-optimizing dependencies because lockfile has changed
+
+  VITE v7.1.12  ready in 397 ms
+
+  ➜  Local:   http://localhost:8080/
+  ➜  Network: http://192.168.1.83:8080/
+  ➜  press h + enter to show help

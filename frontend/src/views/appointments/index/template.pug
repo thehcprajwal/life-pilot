@@ -1,0 +1,48 @@
+v-container(fluid)
+  v-row(align="center" justify="space-between")
+    v-col(cols="12" md="6")
+      h1.display-1.font-weight-bold Medical Appointments
+    v-col(cols="12" md="6" class="text-md-right")
+      v-btn(color="primary" :to="{ name: 'AppointmentCreate' }")
+        v-icon(left) mdi-plus
+        | Book Appointment
+
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+
+  v-card(v-if="!loading" class="mt-4")
+    v-card-title
+      v-row(align="center")
+        v-col(cols="12" md="8")
+          v-chip-group(v-model="filterStatus" mandatory)
+            v-chip(value="all" color="primary" outlined) All
+            v-chip(value="scheduled" color="blue" outlined) Scheduled
+            v-chip(value="completed" color="green" outlined) Completed
+            v-chip(value="cancelled" color="red" outlined) Cancelled
+        v-col(cols="12" md="4")
+          v-text-field(
+            v-model="search"
+            append-icon="mdi-magnify"
+            label="Search"
+            single-line
+            hide-details
+          )
+
+    v-data-table(
+      :headers="headers"
+      :items="filteredAppointments"
+      :search="search"
+      :loading="loading"
+      class="elevation-1"
+      @click:row="viewAppointment"
+    )
+      template(v-slot:item.appointment_date="{ item }")
+        | {{ formatDate(item.appointment_date) }} at {{ formatTime(item.appointment_time) }}
+
+      template(v-slot:item.status="{ item }")
+        v-chip(:color="getStatusColor(item.status)" small) {{ item.status }}
+
+      template(v-slot:no-data)
+        .pa-4.text-center No appointments found.
+
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

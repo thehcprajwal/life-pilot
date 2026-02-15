@@ -1,0 +1,39 @@
+.user-profile
+  .profile-header
+    h1 My Profile
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .profile-card(v-if="!loading")
+    .profile-display(v-if="!editMode")
+      .profile-field
+        .field-label Name
+        .field-value {{ user.name || 'Not set' }}
+      
+      .profile-field
+        .field-label Email
+        .field-value {{ user.email || 'Not set' }}
+      
+      .profile-field(v-if="user.created_at")
+        .field-label Member Since
+        .field-value {{ formatDate(user.created_at) }}
+      
+      .button-group
+        button.btn-primary(@click="enterEditMode") Edit Profile
+    
+    .profile-form(v-else)
+      .form-group
+        label.form-label Name *
+        input.form-input(v-model.trim="form.name" type="text" placeholder="Enter your name")
+      
+      .form-group
+        label.form-label Email *
+        input.form-input(v-model.trim="form.email" type="email" placeholder="Enter your email")
+      
+      .button-group
+        button.btn-primary(:disabled="saving" @click="saveProfile") 
+          | {{ saving ? 'Saving...' : 'Save Changes' }}
+        button.btn-secondary(@click="cancelEdit") Cancel
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

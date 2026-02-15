@@ -1,0 +1,69 @@
+v-container(fluid)
+  v-row(align="center" justify="space-between")
+    v-col(cols="12" md="6")
+      h1.display-1.font-weight-bold 🆘 Emergency & Support Helplines
+    v-col(cols="12" md="6" class="text-md-right")
+      v-btn(color="primary" :to="{ name: 'HelplineCreate' }")
+        v-icon(left) mdi-plus
+        | Add Helpline
+
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+
+  div(v-if="!loading")
+    v-chip-group(v-model="selectedCategory" mandatory class="my-4")
+      v-chip(
+        v-for="cat in categories"
+        :key="cat"
+        :value="cat"
+        :color="selectedCategory === cat ? 'primary' : ''"
+        outlined
+      )
+        | {{ cat === 'all' ? 'All Categories' : cat }}
+
+    v-row(v-if="filteredHelplines.length > 0")
+      v-col(v-for="helpline in filteredHelplines" :key="helpline.id" cols="12" sm="6" md="4")
+        v-card
+          v-card-title
+            div
+              v-chip(:color="getCategoryColor(helpline.category)" small) {{ helpline.category }}
+              .headline.mt-2 {{ helpline.name }}
+              .subtitle-1(v-if="helpline.provider") {{ helpline.provider }}
+            v-spacer
+            v-btn(icon @click="toggleFavorite(helpline)")
+              v-icon(:color="helpline.is_favorite ? 'yellow' : ''") {{ helpline.is_favorite ? 'mdi-star' : 'mdi-star-outline' }}
+
+          v-card-text
+            v-list(dense)
+              v-list-item
+                v-list-item-icon
+                  v-icon mdi-phone
+                v-list-item-content
+                  v-list-item-title
+                    a(:href="`tel:${helpline.phone_number}`") {{ helpline.phone_number }}
+              v-list-item(v-if="helpline.availability")
+                v-list-item-icon
+                  v-icon mdi-clock
+                v-list-item-content
+                  v-list-item-title {{ helpline.availability }}
+              v-list-item(v-if="helpline.website")
+                v-list-item-icon
+                  v-icon mdi-web
+                v-list-item-content
+                  v-list-item-title
+                    a(:href="helpline.website" target="_blank") Visit Website
+              v-list-item(v-if="helpline.notes")
+                v-list-item-icon
+                  v-icon mdi-note
+                v-list-item-content
+                  v-list-item-title {{ helpline.notes }}
+
+          v-card-actions
+            v-btn(color="primary" text @click="callHelpline(helpline.phone_number)") Call
+            v-spacer
+            v-btn(icon :to="{ name: 'HelplineEdit', params: { id: helpline.id } }")
+              v-icon mdi-pencil
+
+    v-alert(v-else type="info") No helplines found in this category. Add one to get started!
+
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

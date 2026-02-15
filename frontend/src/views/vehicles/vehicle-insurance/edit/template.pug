@@ -1,0 +1,72 @@
+v-container.vehicle-insurance-edit(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'VehiclesList' }") Vehicles
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'VehicleView', params: { id: vehicleId } }") {{ vehicleName }}
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'VehicleInsuranceList', params: { vehicleId } }") Insurance
+    span.breadcrumb-sep /
+    span.breadcrumb-current {{ isNew ? 'Add Policy' : 'Edit Policy' }}
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .form-container(v-if="!loading")
+    .form-section
+      h2 Policy Information
+      .form-row
+        .form-group
+          label.form-label Policy Number *
+          input.form-input(v-model.trim="form.policy_number" type="text" placeholder="Policy number")
+        
+        .form-group
+          label.form-label Insurance Provider *
+          input.form-input(v-model.trim="form.insurance_provider" type="text" placeholder="e.g., Bajaj, HDFC, etc")
+      
+      .form-row
+        .form-group
+          label.form-label Insurance Type *
+          select.form-input(v-model="form.insurance_type")
+            option(value="") Select type
+            option(value="third_party") Third Party
+            option(value="comprehensive") Comprehensive
+        
+        .form-group
+          label.form-label Coverage Type
+          input.form-input(v-model.trim="form.coverage_type" type="text" placeholder="e.g., Third Party, Comprehensive")
+    
+    .form-section
+      h2 Policy Period & Premium
+      .form-row
+        .form-group
+          label.form-label Start Date *
+          input.form-input(v-model="form.start_date" type="date")
+        
+        .form-group
+          label.form-label Renewal Date *
+          input.form-input(v-model="form.renewal_date" type="date")
+      
+      .form-row
+        .form-group
+          label.form-label Premium Amount (₹) *
+          input.form-input(v-model.number="form.premium_amount" type="number" placeholder="5000" step="0.01")
+    
+    .form-section
+      h2 Additional Information
+      .form-row
+        .form-group
+          label.form-label Claim History
+          textarea.form-input(v-model.trim="form.claim_history" rows="3" placeholder="List any previous claims...")
+        
+        .form-group
+          label.form-label Notes
+          textarea.form-input(v-model.trim="form.notes" rows="3" placeholder="Additional notes...")
+    
+    .form-actions
+      button.btn.btn-success(:disabled="saving" @click="savePolicy")
+        | {{ saving ? 'Saving...' : (isNew ? 'Add Policy' : 'Update Policy') }}
+      button.btn.btn-secondary(@click="cancel") Cancel
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

@@ -1,0 +1,84 @@
+v-container.driver-edit(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'DriversList' }") Drivers
+    span.breadcrumb-sep /
+    span.breadcrumb-current {{ isNewDriver ? 'Create Driver' : 'Edit Driver' }}
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .form-container(v-if="!loading")
+    .form-section
+      h2 Personal Information
+      .form-row
+        .form-group
+          label.form-label Name *
+          input.form-input(v-model.trim="form.name" type="text" placeholder="Driver name")
+        
+        .form-group
+          label.form-label Date of Birth *
+          input.form-input(v-model="form.date_of_birth" type="date")
+      
+      .form-row
+        .form-group
+          label.form-label Contact Number
+          input.form-input(v-model.trim="form.contact_number" type="tel" placeholder="+91 9999999999")
+        
+        .form-group
+          label.form-label Email
+          input.form-input(v-model.trim="form.email" type="email" placeholder="driver@example.com")
+    
+    .form-section
+      h2 License Information
+      .form-row
+        .form-group
+          label.form-label DL Number *
+          input.form-input(v-model.trim="form.dl_number" type="text" placeholder="Driving License Number")
+        
+        .form-group
+          label.form-label Issue Date *
+          input.form-input(v-model="form.license_issue_date" type="date")
+      
+      .form-row
+        .form-group
+          label.form-label Valid Till *
+          input.form-input(v-model="form.license_valid_till" type="date")
+    
+    .form-section
+      h2 License Expiry Reminder
+      .form-row
+        .form-group
+          label.form-check-label
+            input.form-checkbox(v-model="form.reminder_preferences.enabled" type="checkbox")
+            | Enable Reminders
+      
+      .form-row(v-if="form.reminder_preferences.enabled")
+        .form-group
+          label.form-label Reminder Frequency
+          select.form-input(v-model="form.reminder_preferences.frequency")
+            option(value="1 day before") 1 day before
+            option(value="3 days before") 3 days before
+            option(value="7 days before") 7 days before
+            option(value="14 days before") 14 days before
+            option(value="30 days before") 30 days before
+        
+        .form-group
+          label.form-label Days Before
+          input.form-input(v-model.number="form.reminder_preferences.days_before" type="number" placeholder="7")
+      
+      .form-row(v-if="form.reminder_preferences.enabled")
+        .form-group
+          label.form-label Reminder Type
+          select.form-input(v-model="form.reminder_preferences.reminder_type")
+            option(value="email") Email
+            option(value="sms") SMS
+            option(value="push") Push Notification
+    
+    .form-actions
+      button.btn.btn-success(:disabled="saving" @click="saveDriver")
+        | {{ saving ? 'Saving...' : (isNewDriver ? 'Create Driver' : 'Update Driver') }}
+      button.btn.btn-secondary(@click="cancel") Cancel
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

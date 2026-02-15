@@ -1,0 +1,66 @@
+v-container.fuel-expenses-list(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'VehiclesList' }") Vehicles
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'VehicleView', params: { id: vehicleId } }") {{ vehicleName }}
+    span.breadcrumb-sep /
+    span.breadcrumb-current Fuel Expenses
+  
+  .list-header
+    h1 Fuel Expenses
+    router-link.btn.btn-primary(:to="{ name: 'FuelExpenseCreate', params: { vehicleId } }") + Add Fuel Entry
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .filters-section(v-if="!loading")
+    .search-box
+      input.search-input(v-model="searchQuery" type="text" placeholder="Search by station or notes...")
+      span.search-icon 🔍
+    
+    .filter-controls
+      .filter-group
+        label Filter by Amount
+        .amount-range
+          input(v-model.number="minAmount" type="range" min="0" max="10000" step="100")
+          span {{ minAmount }} - {{ maxAmount }}
+          input(v-model.number="maxAmount" type="range" min="0" max="10000" step="100")
+    
+    .sort-controls
+      span.sort-label Sort by
+      select.sort-select(v-model="sortBy")
+        option(value="expense_date") Date
+        option(value="total_amount") Amount
+        option(value="quantity_liters") Liters
+      button.sort-btn(@click="toggleSort") {{ sortOrder === 'asc' ? '↑' : '↓' }}
+  
+  .table-container(v-if="!loading")
+    .empty-state(v-if="expenses.length === 0")
+      p No fuel expenses recorded. Click "Add Fuel Entry" to get started!
+    
+    table.expenses-table(v-else)
+      thead
+        tr
+          th Date
+          th Quantity (L)
+          th Price/L (₹)
+          th Total (₹)
+          th Mileage (km)
+          th Station
+          th Actions
+      tbody
+        tr(v-for="expense in sortedExpenses" :key="expense.id")
+          td {{ formatDate(expense.expense_date) }}
+          td {{ expense.quantity_liters }}
+          td {{ expense.price_per_liter.toFixed(2) }}
+          td.amount {{ expense.total_amount.toFixed(2) }}
+          td {{ expense.odometer_reading || '-' }}
+          td {{ expense.fuel_station || '-' }}
+          td
+            .action-btns
+              router-link.btn-edit(:to="{ name: 'FuelExpenseEdit', params: { vehicleId, id: expense.id } }") Edit
+              button.btn-delete(@click="deleteFuelExpense(expense.id)") Delete
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

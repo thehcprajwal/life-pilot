@@ -1,0 +1,164 @@
+.bills
+  .bills-header
+    h1 Bills Management
+    button.btn.btn-warning(@click="showForm = !showForm")
+      | {{ showForm ? 'Cancel' : '+ Add Bill' }}
+
+  // Add/Edit Form
+  .form-container(v-if="showForm")
+    h3.form-title {{ editingId ? 'Edit Bill' : 'Add New Bill' }}
+
+    .form-section
+      h4 Bill Details
+      .form-group
+        label.form-label Bill Description *
+        input.form-input(
+          v-model="form.description"
+          type="text"
+          placeholder="e.g., Monthly Internet Bill"
+        )
+
+      .form-row
+        .form-group
+          label.form-label Due Date *
+          input.form-input(
+            v-model="form.due_date"
+            type="date"
+          )
+
+        .form-group
+          label.form-label Amount *
+          input.form-input(
+            v-model.number="form.amount"
+            type="number"
+            placeholder="e.g., 99.99"
+            step="0.01"
+          )
+
+    .form-section
+      h4 Reminder Preferences
+      .form-row
+        .form-group
+          label.form-label Enable Reminders
+          input.form-checkbox(
+            v-model="form.reminder_preferences.enabled"
+            type="checkbox"
+          )
+
+        .form-group(v-if="form.reminder_preferences.enabled")
+          label.form-label Frequency
+          select.form-input(v-model="form.reminder_preferences.frequency")
+            option(value="1 day before") 1 day before
+            option(value="3 days before") 3 days before
+            option(value="7 days before") 7 days before
+            option(value="14 days before") 14 days before
+            option(value="on due date") On due date
+
+      .form-row(v-if="form.reminder_preferences.enabled")
+        .form-group
+          label.form-label Reminder Type
+          select.form-input(v-model="form.reminder_preferences.reminder_type")
+            option(value="email") Email
+            option(value="sms") SMS
+            option(value="push") Push Notification
+
+        .form-group
+          label.form-label Days Before
+          input.form-input(
+            v-model.number="form.reminder_preferences.days_before"
+            type="number"
+            placeholder="e.g., 7"
+          )
+
+    .form-actions
+      button.btn.btn-success(@click="saveBill")
+        | {{ editingId ? 'Update' : 'Add' }} Bill
+      button.btn.btn-secondary(@click="resetForm") Cancel
+
+  // Bills List
+  .bills-section
+    .upcoming-section
+      h2 ⚠️ Upcoming Bills (Next 30 Days)
+
+      .empty-state(v-if="upcomingBills.length === 0")
+        p No bills due in the next 30 days!
+
+      .bills-grid(v-else)
+        .bill-card.bill-card-urgent(v-for="bill in upcomingBills" :key="bill.id")
+          .card-header
+            h3.card-title {{ bill.description }}
+            button.toggle-details(@click="toggleExpandedBill(bill.id)")
+              | {{ expandedBillId === bill.id ? '−' : '+' }}
+
+          .card-content
+            p
+              strong Due Date:
+              |  {{ formatDate(bill.due_date) }}
+            p
+              strong Amount:
+              |  ${{ bill.amount }}
+            p
+              strong Reminder:
+              |  {{ getReminderLabel(bill.reminder_preferences) }}
+
+          .card-details(v-if="expandedBillId === bill.id")
+            .detail-section(v-if="bill.reminder_preferences && bill.reminder_preferences.enabled")
+              h5 Reminder Configuration
+              .detail-item
+                strong Frequency:
+                |  {{ bill.reminder_preferences.frequency }}
+              .detail-item
+                strong Type:
+                |  {{ bill.reminder_preferences.reminder_type }}
+              .detail-item(v-if="bill.reminder_preferences.days_before")
+                strong Days Before:
+                |  {{ bill.reminder_preferences.days_before }}
+
+          .card-actions
+            button.btn.btn-sm.btn-info(@click="editBill(bill)") Edit
+            button.btn.btn-sm.btn-danger(@click="deleteBill(bill.id)") Delete
+
+    .all-bills-section
+      h2 All Bills
+
+      .empty-state(v-if="bills.length === 0")
+        p No bills yet. Add your first bill above!
+
+      .bills-grid(v-else)
+        .bill-card(v-for="bill in bills" :key="bill.id")
+          .card-header
+            h3.card-title {{ bill.description }}
+            button.toggle-details(@click="toggleExpandedBill(bill.id)")
+              | {{ expandedBillId === bill.id ? '−' : '+' }}
+
+          .card-content
+            p
+              strong Due Date:
+              |  {{ formatDate(bill.due_date) }}
+            p
+              strong Amount:
+              |  ${{ bill.amount }}
+            p
+              strong Reminder:
+              |  {{ getReminderLabel(bill.reminder_preferences) }}
+
+          .card-details(v-if="expandedBillId === bill.id")
+            .detail-section(v-if="bill.reminder_preferences && bill.reminder_preferences.enabled")
+              h5 Reminder Configuration
+              .detail-item
+                strong Frequency:
+                |  {{ bill.reminder_preferences.frequency }}
+              .detail-item
+                strong Type:
+                |  {{ bill.reminder_preferences.reminder_type }}
+              .detail-item(v-if="bill.reminder_preferences.days_before")
+                strong Days Before:
+                |  {{ bill.reminder_preferences.days_before }}
+
+          .card-actions
+            button.btn.btn-sm.btn-info(@click="editBill(bill)") Edit
+            button.btn.btn-sm.btn-danger(@click="deleteBill(bill.id)") Delete
+
+  // Snackbar
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" timeout="3000" location="top right")
+    | {{ snackbar.message }}

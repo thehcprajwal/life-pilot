@@ -1,0 +1,66 @@
+v-container(fluid)
+  v-row(align="center" justify="space-between")
+    v-col(cols="12" md="6")
+      h1.display-1.font-weight-bold Hospitals
+    v-col(cols="12" md="6" class="text-md-right")
+      v-btn(color="primary" :to="{ name: 'HospitalCreate' }")
+        v-icon(left) mdi-plus
+        | Add Hospital
+
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+
+  v-card(v-if="!loading" class="mt-4")
+    v-card-title
+      v-row(align="center")
+        v-col(cols="12" md="4")
+          v-text-field(
+            v-model="search"
+            append-icon="mdi-magnify"
+            label="Search"
+            single-line
+            hide-details
+          )
+        v-col(cols="12" md="4")
+          v-select(
+            v-model="sortBy"
+            :items="sortOptions"
+            label="Sort by"
+          )
+        v-col(cols="12" md="4")
+          v-btn-toggle(v-model="sortOrder" mandatory)
+            v-btn(value="asc")
+              v-icon mdi-arrow-up
+            v-btn(value="desc")
+              v-icon mdi-arrow-down
+
+    v-data-table(
+      :headers="headers"
+      :items="sortedHospitals"
+      :search="search"
+      :loading="loading"
+      class="elevation-1"
+      @click:row="viewHospital"
+    )
+      template(v-slot:item.name="{ item }")
+        router-link(:to="{ name: 'HospitalView', params: { id: item.id } }") {{ item.name }}
+
+      template(v-slot:item.emergency_24_7="{ item }")
+        v-chip(v-if="item.emergency_24_7" color="red" small) 24/7 Emergency
+        span(v-else) -
+
+      template(v-slot:item.rating="{ item }")
+        v-rating(
+          v-if="item.rating"
+          :model-value="item.rating"
+          readonly
+          half-increments
+          dense
+          color="amber"
+        )
+        span(v-else) -
+
+      template(v-slot:no-data)
+        .pa-4.text-center No hospitals found. Click "Add Hospital" to get started!
+
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

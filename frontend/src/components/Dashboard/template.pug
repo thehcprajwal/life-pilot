@@ -1,0 +1,69 @@
+.dashboard
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .dashboard-header
+    h1 Dashboard
+    p.subtitle Welcome to the Asset & Expense Tracking System
+
+  .kpi-section
+    h2 Key Performance Indicators
+    .kpi-grid
+      .kpi-card.kpi-vehicles
+        .kpi-icon 🚗
+        .kpi-label Total Vehicles
+        .kpi-value {{ stats.totalVehicles }}
+      
+      .kpi-card.kpi-fuel
+        .kpi-icon ⛽
+        .kpi-label Total Fuel Spent
+        .kpi-value {{ formatCurrency(stats.totalFuelExpenses) }}
+      
+      .kpi-card.kpi-maintenance
+        .kpi-icon 🔧
+        .kpi-label Maintenance Cost
+        .kpi-value {{ formatCurrency(stats.totalMaintenanceExpenses) }}
+      
+      .kpi-card.kpi-insurance
+        .kpi-icon 📋
+        .kpi-label Insurance Premiums
+        .kpi-value {{ formatCurrency(stats.totalInsurancePremiums) }}
+      
+      .kpi-card.kpi-efficiency
+        .kpi-icon ⚡
+        .kpi-label Fuel Efficiency
+        .kpi-value {{ stats.fuelEfficiency }} km/L
+      
+      .kpi-card.kpi-alerts
+        .kpi-icon 🔔
+        .kpi-label Insurance Renewals Due
+        .kpi-value(:class="{ 'kpi-alert': stats.upcomingInsuranceRenewals > 0 }") {{ stats.upcomingInsuranceRenewals }}
+
+  .overview-section
+    h2 Quick Actions
+    .quick-actions
+      router-link.action-btn.btn-primary(to="/vehicles")
+        span 🚗
+        span View Vehicles
+      router-link.action-btn.btn-success(to="/insurance")
+        span 📋
+        span Manage Insurance
+      router-link.action-btn.btn-info(to="/bills")
+        span 💳
+        span View Bills
+      router-link.action-btn.btn-warning(to="/reminders")
+        span 🔔
+        span View Reminders
+
+  .vehicles-section(v-if="!loading && vehicles.length > 0")
+    h2 Your Vehicles
+    .vehicles-grid
+      router-link.vehicle-card(v-for="vehicle in vehicles" :key="vehicle.id" :to="{ name: 'VehicleView', params: { id: vehicle.id } }")
+        .vehicle-name {{ vehicle.name }}
+        .vehicle-mileage(v-if="vehicle.kilometers_driven") {{ vehicle.kilometers_driven }} km
+        .vehicle-arrow →
+
+  .empty-state(v-if="!loading && vehicles.length === 0")
+    .empty-icon 🚗
+    h3 No Vehicles Yet
+    p Start by adding your first vehicle to track expenses
+    router-link.btn.btn-primary(to="/vehicles") Add Vehicle

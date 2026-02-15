@@ -1,0 +1,236 @@
+.insurance-overview {
+  width: 100%;
+}
+
+.overview-header {
+  margin-bottom: 2rem;
+
+  h1 {
+    font-size: 2rem;
+    color: #333;
+    margin: 0 0 1rem 0;
+  }
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s;
+
+  &:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+  }
+
+  .stat-label {
+    font-size: 0.9rem;
+    color: #666;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-value {
+    font-size: 2rem;
+    color: #2196f3;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-subtitle {
+    font-size: 0.85rem;
+    color: #999;
+  }
+}
+
+.section {
+  margin-bottom: 3rem;
+
+  h2 {
+    font-size: 1.5rem;
+    color: #333;
+    margin: 0 0 1.5rem 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #2196f3;
+  }
+}
+
+.policies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.policy-card {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s;
+
+  &:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .policy-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 1rem;
+  }
+
+  .policy-title {
+    font-weight: 600;
+    color: #333;
+    font-size: 1rem;
+    margin: 0 0 0.25rem 0;
+  }
+
+  .policy-provider {
+    font-size: 0.85rem;
+    color: #666;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+
+    &.active {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    &.expiring {
+      background-color: #fff3e0;
+      color: #e65100;
+    }
+
+    &.expired {
+      background-color: #ffebee;
+      color: #c62828;
+    }
+  }
+
+  .policy-info {
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      color: #555;
+
+      .label {
+        font-weight: 500;
+        color: #666;
+      }
+
+      .value {
+        font-weight: 600;
+        color: #333;
+      }
+    }
+  }
+
+  .policy-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    text-decoration: none;
+    text-align: center;
+    transition: all 0.2s;
+    font-weight: 600;
+
+    &-view {
+      color: #2196f3;
+      border-color: #2196f3;
+
+      &:hover {
+        background-color: #e3f2fd;
+      }
+    }
+
+    &-edit {
+      color: #f57f17;
+      border-color: #fbc02d;
+
+      &:hover {
+        background-color: #fff8e1;
+      }
+    }
+  }
+}
+
+.alerts-section {
+  background-color: #fff3e0;
+  border: 1px solid #ffe0b2;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+
+  h3 {
+    color: #e65100;
+    margin: 0 0 1rem 0;
+    font-size: 1.1rem;
+  }
+
+  .alert-item {
+    padding: 0.75rem;
+    background: white;
+    border-left: 3px solid #ff9800;
+    margin-bottom: 0.75rem;
+    border-radius: 4px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    .alert-text {
+      font-size: 0.9rem;
+      color: #333;
+      margin-bottom: 0.25rem;
+    }
+
+    .alert-meta {
+      font-size: 0.8rem;
+      color: #666;
+    }
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: #999;
+
+  p {
+    font-size: 1.1rem;
+    margin: 0;
+  }
+}

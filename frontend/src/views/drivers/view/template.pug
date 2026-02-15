@@ -1,0 +1,78 @@
+v-container.driver-view(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'DriversList' }") Drivers
+    span.breadcrumb-sep /
+    span.breadcrumb-current {{ driver?.name || 'Details' }}
+  
+  .view-header
+    v-btn(:to="{ name: 'DriverEdit', params: { id: driver?.id } }", color="primary", class="mr-2") Edit
+    v-btn(@click="deleteDriver", color="error") Delete
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .driver-details(v-if="driver && !loading")
+    .section
+      h2 Personal Information
+      .detail-row
+        .detail-label Name
+        .detail-value {{ driver.name }}
+      
+      .detail-row
+        .detail-label Date of Birth
+        .detail-value {{ formatDate(driver.date_of_birth) }}
+      
+      .detail-row
+        .detail-label Contact Number
+        .detail-value {{ driver.contact_number || '-' }}
+      
+      .detail-row
+        .detail-label Email
+        .detail-value {{ driver.email || '-' }}
+    
+    .section
+      h2 License Information
+      .detail-row
+        .detail-label DL Number
+        .detail-value {{ driver.dl_number }}
+      
+      .detail-row
+        .detail-label Issue Date
+        .detail-value {{ formatDate(driver.license_issue_date) }}
+      
+      .detail-row
+        .detail-label Valid Till
+        .detail-value(:class="{ 'expiry-warning': isLicenseExpiringSoon(driver.license_valid_till) }") {{ formatDate(driver.license_valid_till) }}
+          span(v-if="isLicenseExpiringSoon(driver.license_valid_till)") 
+            | (⚠️ Expiring Soon)
+    
+    .section
+      h2 Reminder Settings
+      .detail-row
+        .detail-label Status
+        .detail-value {{ driver.reminder_preferences?.enabled !== undefined ? (driver.reminder_preferences.enabled ? 'Enabled' : 'Disabled') : '-' }}
+      
+      .detail-row
+        .detail-label Frequency
+        .detail-value {{ driver.reminder_preferences?.frequency || '-' }}
+      
+      .detail-row
+        .detail-label Type
+        .detail-value {{ driver.reminder_preferences?.reminder_type || '-' }}
+      
+      .detail-row
+        .detail-label Days Before
+        .detail-value {{ driver.reminder_preferences?.days_before ?? '-' }}
+    
+    .section(v-if="driver.created_at")
+      h2 Metadata
+      .detail-row
+        .detail-label Created
+        .detail-value {{ formatDate(driver.created_at) }}
+      .detail-row(v-if="driver.updated_at")
+        .detail-label Updated
+        .detail-value {{ formatDate(driver.updated_at) }}
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

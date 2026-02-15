@@ -1,0 +1,55 @@
+v-container(fluid)
+  v-row(align="center" justify="space-between")
+    v-col(cols="12" md="6")
+      h1.display-1.font-weight-bold Bills
+    v-col(cols="12" md="6" class="text-md-right")
+      v-btn(color="primary" :to="{ name: 'BillCreate' }")
+        v-icon(left) mdi-plus
+        | Add Bill
+
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+
+  v-card(v-if="!loading" class="mt-4")
+    v-card-title
+      v-row(align="center")
+        v-col(cols="12" md="8")
+          v-chip-group(v-model="filterStatus" mandatory)
+            v-chip(value="all" color="primary" outlined) All Bills
+            v-chip(value="upcoming" color="orange" outlined) Upcoming (30 days)
+        v-col(cols="12" md="4")
+          v-text-field(
+            v-model="search"
+            append-icon="mdi-magnify"
+            label="Search"
+            single-line
+            hide-details
+          )
+
+    v-data-table(
+      :headers="headers"
+      :items="filteredBills"
+      :search="search"
+      :loading="loading"
+      class="elevation-1"
+      @click:row="viewBill"
+    )
+      template(v-slot:item.description="{ item }")
+        router-link(:to="{ name: 'BillView', params: { id: item.id } }") {{ item.description }}
+
+      template(v-slot:item.due_date="{ item }")
+        | {{ formatDate(item.due_date) }}
+
+      template(v-slot:item.amount="{ item }")
+        | {{ formatCurrency(item.amount) }}
+
+      template(v-slot:item.reminder_preferences="{ item }")
+        v-chip(v-if="item.reminder_preferences?.enabled" color="blue" small)
+          v-icon(left) mdi-bell
+          | {{ item.reminder_preferences.frequency }}
+        span(v-else) -
+
+      template(v-slot:no-data)
+        .pa-4.text-center No bills found. Click "Add Bill" to get started!
+
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

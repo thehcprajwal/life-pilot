@@ -1,0 +1,54 @@
+v-container.vehicle-insurance-list(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'VehiclesList' }") Vehicles
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'VehicleView', params: { id: vehicleId } }") {{ vehicleName }}
+    span.breadcrumb-sep /
+    span.breadcrumb-current Insurance Policies
+  
+  .list-header
+    h1 Insurance Policies
+    router-link.btn.btn-primary(:to="{ name: 'VehicleInsuranceCreate', params: { vehicleId } }") + Add Policy
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .table-container(v-if="!loading")
+    .empty-state(v-if="policies.length === 0")
+      p No insurance policies found. Click "Add Policy" to create one!
+    
+    .policies-grid(v-else)
+      .policy-card(v-for="policy in policies" :key="policy.id")
+        .policy-header
+          .policy-provider {{ policy.insurance_provider }}
+          .policy-type(:class="getPolicyTypeClass(policy.insurance_type)") {{ policy.insurance_type }}
+        
+        .policy-details
+          .detail-row
+            .detail-label Policy Number
+            .detail-value {{ policy.policy_number }}
+          
+          .detail-row
+            .detail-label Type
+            .detail-value {{ policy.coverage_type || '-' }}
+          
+          .detail-row
+            .detail-label Premium
+            .detail-value.amount ₹{{ policy.premium_amount.toFixed(2) }}
+          
+          .detail-row
+            .detail-label Period
+            .detail-value {{ formatDate(policy.start_date) }} to {{ formatDate(policy.renewal_date) }}
+          
+          .detail-row(v-if="getDaysUntilRenewal(policy.renewal_date) <= 30")
+            .detail-label Status
+            .detail-value.renewal-soon
+              span 🔔 Renewal Soon ({{ getDaysUntilRenewal(policy.renewal_date) }} days)
+        
+        .policy-actions
+          router-link.btn-edit(:to="{ name: 'VehicleInsuranceEdit', params: { vehicleId, id: policy.id } }") Edit
+          button.btn-delete(@click="deletePolicy(policy.id)") Delete
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

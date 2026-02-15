@@ -1,0 +1,90 @@
+v-container.term-insurance-edit(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'TermInsuranceList' }") Term Insurance
+    span.breadcrumb-sep /
+    span.breadcrumb-current {{ isNewPolicy ? 'Create Policy' : 'Edit Policy' }}
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .form-container(v-if="!loading")
+    .form-section
+      h2 Policy Information
+      .form-row
+        .form-group
+          label.form-label Policy Number *
+          input.form-input(v-model.trim="form.policy_number" type="text" placeholder="Policy number")
+        
+        .form-group
+          label.form-label Provider *
+          input.form-input(v-model.trim="form.provider" type="text" placeholder="Insurance provider")
+      
+      .form-row
+        .form-group
+          label.form-label Plan Name *
+          input.form-input(v-model.trim="form.plan_name" type="text" placeholder="Plan name")
+        
+        .form-group
+          label.form-label Term (Years)
+          input.form-input(v-model.number="form.term_years" type="number" placeholder="0")
+    
+    .form-section
+      h2 Coverage & Premium
+      .form-row
+        .form-group
+          label.form-label Sum Assured (₹)
+          input.form-input(v-model.number="form.sum_assured" type="number" placeholder="0")
+        
+        .form-group
+          label.form-label Premium Amount (₹)
+          input.form-input(v-model.number="form.premium_amount" type="number" placeholder="0")
+      
+      .form-row
+        .form-group
+          label.form-label Premium Frequency
+          select.form-input(v-model="form.premium_frequency")
+            option(value="monthly") Monthly
+            option(value="quarterly") Quarterly
+            option(value="semi-annual") Semi-Annual
+            option(value="annual") Annual
+        
+        .form-group
+          label.form-label
+            input.form-checkbox(v-model="form.auto_debit_enabled" type="checkbox")
+            | Auto-Debit Enabled
+    
+    .form-section
+      h2 Important Dates
+      .form-row
+        .form-group
+          label.form-label Start Date *
+          input.form-input(v-model="form.start_date" type="date")
+        
+        .form-group
+          label.form-label Maturity Date *
+          input.form-input(v-model="form.maturity_date" type="date")
+      
+      .form-row
+        .form-group
+          label.form-label Premium Due Date
+          input.form-input(v-model="form.premium_due_date" type="date")
+    
+    .form-section
+      h2 Contact Information
+      .form-row
+        .form-group
+          label.form-label Provider Contact
+          input.form-input(v-model.trim="form.provider_contact" type="tel" placeholder="Phone number")
+        
+        .form-group
+          label.form-label Policy Manager Contact
+          input.form-input(v-model.trim="form.policy_manager_contact" type="tel" placeholder="Manager phone")
+    
+    .form-actions
+      button.btn.btn-success(:disabled="saving" @click="savePolicy")
+        | {{ saving ? 'Saving...' : (isNewPolicy ? 'Add Policy' : 'Update Policy') }}
+      button.btn.btn-secondary(@click="cancel") Cancel
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

@@ -1,0 +1,117 @@
+v-container(fluid)
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+
+  div(v-if="!loading")
+    v-row
+      v-col(cols="12")
+        h1.display-1.font-weight-bold Insurance Dashboard
+
+    v-row
+      v-col(cols="12" md="4")
+        v-card
+          v-card-title Active Policies
+          v-card-text
+            .display-2 {{ activePolicies }}
+            .caption Total coverage active
+      v-col(cols="12" md="4")
+        v-card
+          v-card-title Annual Premium
+          v-card-text
+            .display-2 ₹{{ (totalAnnualPremium / 100000).toFixed(1) }}L
+            .caption Yearly expense
+      v-col(cols="12" md="4")
+        v-card
+          v-card-title Expiring Soon
+          v-card-text
+            .display-2 {{ expiringPolicies.length }}
+            .caption Next 60 days
+
+    v-alert(v-if="expiringPolicies.length > 0" type="warning" class="mt-4")
+      h3 Policies Expiring Soon
+      div(v-for="item in expiringPolicies" :key="item.policy.id")
+        | {{ item.policy.plan_name }} ({{ item.type === 'health' ? 'Health' : 'Term' }}) - Renews on {{ formatDate(item.type === 'health' ? item.policy.renewal_date : item.policy.maturity_date) }}
+
+    v-row.mt-4
+      v-col(cols="12")
+        h2.headline Health Insurance Policies
+        v-btn(color="primary" :to="{ name: 'HealthInsuranceCreate' }")
+          v-icon(left) mdi-plus
+          | Add Health Insurance
+
+    v-row(v-if="healthPolicies.length > 0")
+      v-col(v-for="policy in healthPolicies" :key="policy.id" cols="12" md="6" lg="4")
+        v-card
+          v-card-title
+            | {{ policy.plan_name }}
+            v-spacer
+            v-chip(:color="getStatusColor(policy.status)" small) {{ policy.status.toUpperCase() }}
+          v-card-subtitle {{ policy.provider }}
+          v-card-text
+            v-list(dense)
+              v-list-item
+                v-list-item-content
+                  v-list-item-title Policy #
+                  v-list-item-subtitle {{ policy.policy_number }}
+              v-list-item
+                v-list-item-content
+                  v-list-item-title Coverage
+                  v-list-item-subtitle {{ policy.coverage_type || '-' }}
+              v-list-item
+                v-list-item-content
+                  v-list-item-title Sum Insured
+                  v-list-item-subtitle ₹{{ (policy.sum_insured || 0).toLocaleString() }}
+              v-list-item
+                v-list-item-content
+                  v-list-item-title Annual Premium
+                  v-list-item-subtitle ₹{{ (policy.annual_premium || 0).toLocaleString() }}
+              v-list-item
+                v-list-item-content
+                  v-list-item-title Renews On
+                  v-list-item-subtitle {{ formatDate(policy.renewal_date) }}
+          v-card-actions
+            v-btn(text :to="{ name: 'HealthInsuranceView', params: { id: policy.id } }") View
+            v-btn(text :to="{ name: 'HealthInsuranceEdit', params: { id: policy.id } }") Edit
+
+    v-alert(v-else type="info") No health insurance policies. Add one to get started!
+
+    v-row.mt-4
+      v-col(cols="12")
+        h2.headline Term Insurance Policies
+        v-btn(color="primary" :to="{ name: 'TermInsuranceCreate' }")
+          v-icon(left) mdi-plus
+          | Add Term Insurance
+
+    v-row(v-if="termPolicies.length > 0")
+      v-col(v-for="policy in termPolicies" :key="policy.id" cols="12" md="6" lg="4")
+        v-card
+          v-card-title
+            | {{ policy.plan_name }}
+            v-spacer
+            v-chip(:color="getStatusColor(policy.status)" small) {{ policy.status.toUpperCase() }}
+          v-card-subtitle {{ policy.provider }}
+          v-card-text
+            v-list(dense)
+              v-list-item
+                v-list-item-content
+                  v-list-item-title Policy #
+                  v-list-item-subtitle {{ policy.policy_number }}
+              v-list-item
+                v-list-item-content
+                  v-list-item-title Sum Assured
+                  v-list-item-subtitle ₹{{ (policy.sum_assured || 0).toLocaleString() }}
+              v-list-item
+                v-list-item-content
+                  v-list-item-title Monthly Premium
+                  v-list-item-subtitle ₹{{ (policy.premium_amount || 0).toLocaleString() }}
+              v-list-item
+                v-list-item-content
+                  v-list-item-title Maturity Date
+                  v-list-item-subtitle {{ formatDate(policy.maturity_date) }}
+          v-card-actions
+            v-btn(text :to="{ name: 'TermInsuranceView', params: { id: policy.id } }") View
+            v-btn(text :to="{ name: 'TermInsuranceEdit', params: { id: policy.id } }") Edit
+
+    v-alert(v-else type="info") No term insurance policies. Add one to get started!
+
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}

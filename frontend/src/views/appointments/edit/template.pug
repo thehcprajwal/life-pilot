@@ -1,0 +1,81 @@
+v-container.appointment-edit(fluid)
+  .breadcrumb-nav
+    router-link.breadcrumb-item(:to="{ name: 'Dashboard' }") Dashboard
+    span.breadcrumb-sep /
+    router-link.breadcrumb-item(:to="{ name: 'AppointmentsList' }") Appointments
+    span.breadcrumb-sep /
+    span.breadcrumb-current {{ isNewAppointment ? 'Create Appointment' : 'Edit Appointment' }}
+  
+  v-progress-linear(v-if="loading" indeterminate color="primary")
+  
+  .form-container(v-if="!loading")
+    .form-section
+      h2 Doctor & Hospital
+      .form-row
+        .form-group
+          label.form-label Doctor Name *
+          input.form-input(v-model.trim="form.doctor_name" type="text" placeholder="Doctor name")
+        
+        .form-group
+          label.form-label Hospital
+          input.form-input(v-model.trim="form.hospital_name" type="text" placeholder="Hospital name (optional)")
+    
+    .form-section
+      h2 Appointment Details
+      .form-row
+        .form-group
+          label.form-label Appointment Date *
+          input.form-input(v-model="form.appointment_date" type="date")
+        
+        .form-group
+          label.form-label Appointment Time *
+          input.form-input(v-model="form.appointment_time" type="time")
+      
+      .form-row
+        .form-group
+          label.form-label Reason for Visit
+          input.form-input(v-model.trim="form.reason_for_visit" type="text" placeholder="e.g., Regular checkup")
+        
+        .form-group
+          label.form-label Symptoms/Concerns
+          input.form-input(v-model.trim="form.symptoms" type="text" placeholder="Describe symptoms (optional)")
+    
+    .form-section
+      h2 Appointment Status & Fees
+      .form-row
+        .form-group
+          label.form-label Status
+          select.form-input(v-model="form.status")
+            option(value="scheduled") Scheduled
+            option(value="completed") Completed
+            option(value="cancelled") Cancelled
+            option(value="no-show") No Show
+        
+        .form-group
+          label.form-label Consultation Fee (₹)
+          input.form-input(v-model.number="form.consultation_fee" type="number" placeholder="0")
+    
+    .form-section(v-if="form.status === 'completed'")
+      h2 Medical Notes (Post-Visit)
+      .form-row
+        .form-group
+          label.form-label Diagnosis
+          input.form-input(v-model.trim="form.notes.diagnosis" type="text" placeholder="Doctor's diagnosis")
+      
+      .form-row
+        .form-group
+          label.form-label Prescription
+          input.form-input(v-model.trim="form.notes.prescription" type="text" placeholder="Prescribed medicines/treatments")
+      
+      .form-row
+        .form-group
+          label.form-label Follow-up Date
+          input.form-input(v-model="form.notes.follow_up_date" type="date")
+    
+    .form-actions
+      button.btn.btn-success(:disabled="saving" @click="saveAppointment")
+        | {{ saving ? 'Saving...' : (isNewAppointment ? 'Book Appointment' : 'Update Appointment') }}
+      button.btn.btn-secondary(@click="cancel") Cancel
+  
+  v-snackbar(v-model="snackbar.show" :color="snackbar.color" location="top right" timeout="5000")
+    | {{ snackbar.message }}
